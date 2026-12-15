@@ -292,6 +292,8 @@ public class ZombieAI : MonoBehaviour
         {
             GameManager.instance.AddScore(10); // Gọi hàm cộng điểm từ GameManager
         }
+
+        AmmoDropper.OnZombieDied(transform.position);
     }
     void InstantianObject()
     {
