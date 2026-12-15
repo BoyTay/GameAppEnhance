@@ -61,6 +61,10 @@ public class ShootingController : MonoBehaviour
     public bool IsReserveFull => reserveAmmo >= maxReserveAmmo;
     public bool IsOutOfAmmo => currentAmmo <= 0 && reserveAmmo <= 0 && !isReloading;
     public bool IsReloading => isReloading;
+    /// <summary>0 at the start of a reload, 1 when it is done.</summary>
+    public float ReloadProgress => isReloading && reloadTime > 0f
+        ? Mathf.Clamp01(1f - (reloadFinishTime - Time.time) / reloadTime)
+        : 0f;
     public ParticleSystem muzzleFlash;
     public ParticleSystem bloodEffect;
     public int damagePerShot = 10;

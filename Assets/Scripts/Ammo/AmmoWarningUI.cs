@@ -14,6 +14,9 @@ public class AmmoWarningUI : MonoBehaviour
     [SerializeField] private TMP_Text centerText;
     [SerializeField] private TMP_Text hintText;
     [SerializeField] private TMP_Text pickupText;
+    [Tooltip("Radial-filled image around the crosshair that fills up while reloading.")]
+    [SerializeField] private Image reloadRing;
+    [SerializeField] private Graphic reloadRingBackground;
     [SerializeField, Range(0.05f, 0.5f)] private float lowAmmoFraction = 0.2f;
     [SerializeField] private Color warningColor = new Color(1f, 0.12f, 0.08f, 1f);
     [SerializeField] private Color reloadColor = new Color(1f, 0.85f, 0.35f, 1f);
@@ -42,6 +45,7 @@ public class AmmoWarningUI : MonoBehaviour
         SetText(centerText, string.Empty);
         SetText(hintText, string.Empty);
         SetText(pickupText, string.Empty);
+        ShowRing(false);
     }
 
     private void OnEnable()
@@ -101,8 +105,7 @@ public class AmmoWarningUI : MonoBehaviour
             int lowThreshold = Mathf.Max(1, Mathf.CeilToInt(weapon.MagazineSize * lowAmmoFraction));
             if (weapon.IsReloading)
             {
-                message = "RELOADING...";
-                messageColor = reloadColor;
+                // No text while reloading: the ring around the crosshair shows progress.
                 danger = 0.35f;
             }
             else if (weapon.CurrentAmmo <= 0 && weapon.ReserveAmmo <= 0)
@@ -119,8 +122,7 @@ public class AmmoWarningUI : MonoBehaviour
             }
             else if (weapon.CurrentAmmo <= lowThreshold)
             {
-                message = weapon.ReserveAmmo > 0 ? "LOW AMMO" : "LAST MAGAZINE";
-                hint = weapon.ReserveAmmo > 0 ? "press [R] to reload" : string.Empty;
+                // Low ammo is shown by the blinking ammo box only.
                 danger = 0.6f;
             }
             else if (weapon.ReserveAmmo <= 0)
@@ -132,6 +134,14 @@ public class AmmoWarningUI : MonoBehaviour
         if (now < dryFlashUntil)
         {
             danger = 1f;
+        }
+
+        bool reloading = weapon != null && !gameOver && weapon.IsReloading;
+        ShowRing(reloading);
+        if (reloading && reloadRing != null)
+        {
+            reloadRing.fillAmount = weapon.ReloadProgress;
+            reloadRing.color = reloadColor;
         }
 
         // Fast blink when empty, slower pulse when only low.
@@ -183,6 +193,19 @@ public class AmmoWarningUI : MonoBehaviour
                 pickupText.color = c;
                 pickupText.rectTransform.anchoredPosition = new Vector2(0f, -70f + (1.6f - left) * 25f);
             }
+        }
+    }
+
+    private void ShowRing(bool show)
+    {
+        if (reloadRing != null && reloadRing.enabled != show)
+        {
+            reloadRing.enabled = show;
+        }
+
+        if (reloadRingBackground != null && reloadRingBackground.enabled != show)
+        {
+            reloadRingBackground.enabled = show;
         }
     }
 

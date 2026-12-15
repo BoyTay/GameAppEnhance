@@ -163,6 +163,10 @@ public static class AmmoSystemBuilder
         hint.color = new Color(1f, 1f, 1f, 0.85f);
         TMP_Text pickup = MakeText(rootRect, "PickupText", ammoText.font, 30f, new Vector2(0f, -70f), FontStyles.Bold);
 
+        Sprite ringSprite = EnsureRingSprite();
+        Image ringBg = MakeRing(rootRect, "ReloadRingBack", ringSprite, new Color(0f, 0f, 0f, 0.45f), false);
+        Image ring = MakeRing(rootRect, "ReloadRing", ringSprite, new Color(1f, 0.85f, 0.35f, 1f), true);
+
         AmmoWarningUI ui = root.AddComponent<AmmoWarningUI>();
         SerializedObject so = new SerializedObject(ui);
         so.FindProperty("ammoBox").objectReferenceValue = ammoBox;
@@ -170,7 +174,74 @@ public static class AmmoSystemBuilder
         so.FindProperty("centerText").objectReferenceValue = center;
         so.FindProperty("hintText").objectReferenceValue = hint;
         so.FindProperty("pickupText").objectReferenceValue = pickup;
+        so.FindProperty("reloadRing").objectReferenceValue = ring;
+        so.FindProperty("reloadRingBackground").objectReferenceValue = ringBg;
         so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static Image MakeRing(RectTransform parent, string name, Sprite sprite, Color color, bool filled)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        RectTransform rect = (RectTransform)go.transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(56f, 56f);
+        rect.anchoredPosition = Vector2.zero;
+
+        Image image = go.GetComponent<Image>();
+        image.sprite = sprite;
+        image.color = color;
+        image.raycastTarget = false;
+        if (filled)
+        {
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Radial360;
+            image.fillOrigin = (int)Image.Origin360.Top;
+            image.fillClockwise = true;
+            image.fillAmount = 0f;
+        }
+
+        image.enabled = false;
+        return image;
+    }
+
+    private static Sprite EnsureRingSprite()
+    {
+        string path = Folder + "/ReloadRing.png";
+        if (!System.IO.File.Exists(path))
+        {
+            const int size = 128;
+            Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            float outer = size * 0.5f - 1f;
+            float inner = outer - 9f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size * 0.5f, size * 0.5f));
+                    float a = Mathf.Clamp01(outer - d + 0.5f) * Mathf.Clamp01(d - inner + 0.5f);
+                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+
+            System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+        }
+
+        TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+        }
+
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     private static TMP_Text MakeText(RectTransform parent, string name, TMP_FontAsset font, float size, Vector2 position, FontStyles style)
