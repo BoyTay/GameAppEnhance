@@ -15,6 +15,8 @@ public class ShootingController : MonoBehaviour
     [SerializeField, Min(0)] private int reserveAmmo = 90;
     [SerializeField, Min(0f)] private float reloadTime = 1.5f;
     [SerializeField] private bool automaticReload = true;
+    [Tooltip("Most reserve ammo this weapon can carry. 0 = twice the starting reserve.")]
+    [SerializeField, Min(0)] private int maxReserveAmmo = 0;
     [SerializeField] private TMP_Text ammoText;
     [SerializeField] private GameObject hitIndicator;
     [SerializeField, Min(0f)] private float hitIndicatorDuration = 0.4f;
@@ -44,10 +46,25 @@ public class ShootingController : MonoBehaviour
     private bool[] originalRendererStates;
     private bool isScoped;
     private Coroutine hitIndicatorCoroutine;
+    private float nextDryClickTime;
+
+    /// <summary>The weapon the player is holding right now.</summary>
+    public static ShootingController Active { get; private set; }
+
+    /// <summary>Raised when the trigger is pulled on an empty magazine.</summary>
+    public static event System.Action<ShootingController> DryFired;
 
     public int CurrentAmmo => currentAmmo;
     public int ReserveAmmo => reserveAmmo;
+    public int MagazineSize => magazineSize;
+    public int MaxReserveAmmo => maxReserveAmmo;
+    public bool IsReserveFull => reserveAmmo >= maxReserveAmmo;
+    public bool IsOutOfAmmo => currentAmmo <= 0 && reserveAmmo <= 0 && !isReloading;
     public bool IsReloading => isReloading;
+    /// <summary>0 at the start of a reload, 1 when it is done.</summary>
+    public float ReloadProgress => isReloading && reloadTime > 0f
+        ? Mathf.Clamp01(1f - (reloadFinishTime - Time.time) / reloadTime)
+        : 0f;
     public ParticleSystem muzzleFlash;
     public ParticleSystem bloodEffect;
     public int damagePerShot = 10;
@@ -55,6 +72,11 @@ public class ShootingController : MonoBehaviour
     private void Awake()
     {
         currentAmmo = magazineSize;
+        if (maxReserveAmmo <= 0)
+        {
+            maxReserveAmmo = Mathf.Max(magazineSize, reserveAmmo * 2);
+        }
+
         UpdateAmmoUI();
         CacheViewModelRenderers();
 
@@ -96,6 +118,7 @@ public class ShootingController : MonoBehaviour
 
     private void OnEnable()
     {
+        Active = this;
         UpdateAmmoUI();
         SetScoped(false);
         attackAction = InputSystem.actions.FindAction("Player/Attack");
@@ -106,6 +129,11 @@ public class ShootingController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (Active == this)
+        {
+            Active = null;
+        }
+
         SetScoped(false);
         if (hitIndicatorCoroutine != null)
         {
@@ -133,7 +161,24 @@ public class ShootingController : MonoBehaviour
         SetScoped(shouldScope);
 
         bool isAttackPressed = attackAction != null && attackAction.IsPressed();
-        animator?.SetBool("Shoot", isAttackPressed && !isReloading);
+        animator?.SetBool("Shoot", isAttackPressed && !isReloading && currentAmmo > 0);
+
+        bool attackPressedThisFrame = attackAction != null && attackAction.WasPressedThisFrame();
+        bool gameRunning = GameManager.instance == null || !GameManager.instance.IsGameOver;
+        if (gameRunning && isAttackPressed && (currentAmmo <= 0 || isReloading))
+        {
+            // Holding the trigger on an empty gun keeps clicking, slowly.
+            if (attackPressedThisFrame || Time.time >= nextDryClickTime)
+            {
+                DryFire();
+            }
+
+            // Nothing left at all: fall back to the melee bash.
+            if (attackPressedThisFrame && currentAmmo <= 0 && reserveAmmo <= 0 && !isReloading)
+            {
+                MeleeAttack.Instance?.TryAttack();
+            }
+        }
 
         if (isReloading)
         {
@@ -170,6 +215,35 @@ public class ShootingController : MonoBehaviour
         {
             Shoot();
         }
+    }
+
+    private void DryFire()
+    {
+        nextDryClickTime = Time.time + 0.45f;
+        if (audioSource != null)
+        {
+            audioSource.PlayOneShot(ProceduralSfx.DryClick, 0.9f);
+        }
+
+        DryFired?.Invoke(this);
+    }
+
+    /// <summary>
+    /// Adds whole magazines to the reserve, up to the carry limit.
+    /// Returns the rounds actually added (0 when the reserve is already full).
+    /// </summary>
+    public int AddReserveMagazines(int magazines)
+    {
+        int room = maxReserveAmmo - reserveAmmo;
+        if (room <= 0 || magazines <= 0)
+        {
+            return 0;
+        }
+
+        int added = Mathf.Min(room, magazines * magazineSize);
+        reserveAmmo += added;
+        UpdateAmmoUI();
+        return added;
     }
 
     private void Shoot()

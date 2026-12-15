@@ -19,11 +19,14 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject deathScreen;
 
     public bool IsGameOver { get; private set; }
+    /// <summary>The high score before this run started, to tell when a new record is set.</summary>
+    public int HighScoreAtStart { get; private set; }
 
     private void Awake()
     {
         instance = this;
         highScore = PlayerPrefs.GetInt(HighScoreKey, highScore);
+        HighScoreAtStart = highScore;
         Time.timeScale = 1f;
     }
 

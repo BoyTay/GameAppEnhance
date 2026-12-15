@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using UnityEngine.UI;
 using TMPro;
@@ -50,7 +50,6 @@ namespace SlimUI.ModernMenu{
 		public GameObject sensitivityYSlider;
 		public GameObject mouseSmoothSlider;
 
-		private float sliderValue = 0.0f;
 		private float sliderValueXSensitivity = 0.0f;
 		private float sliderValueYSensitivity = 0.0f;
 		private float sliderValueSmoothing = 0.0f;
@@ -59,167 +58,168 @@ namespace SlimUI.ModernMenu{
 		public void  Start (){
 			// check difficulty
 			if(PlayerPrefs.GetInt("NormalDifficulty") == 1){
-				difficultynormaltextLINE.gameObject.SetActive(true);
-				difficultyhardcoretextLINE.gameObject.SetActive(false);
+				Show(difficultynormaltextLINE, true);
+				Show(difficultyhardcoretextLINE, false);
 			}
 			else
 			{
-				difficultyhardcoretextLINE.gameObject.SetActive(true);
-				difficultynormaltextLINE.gameObject.SetActive(false);
+				Show(difficultyhardcoretextLINE, true);
+				Show(difficultynormaltextLINE, false);
 			}
 
 			// check slider values
-			musicSlider.GetComponent<Slider>().value = PlayerPrefs.GetFloat("MusicVolume");
-			sensitivityXSlider.GetComponent<Slider>().value = PlayerPrefs.GetFloat("XSensitivity");
-			sensitivityYSlider.GetComponent<Slider>().value = PlayerPrefs.GetFloat("YSensitivity");
-			mouseSmoothSlider.GetComponent<Slider>().value = PlayerPrefs.GetFloat("MouseSmoothing");
+			SetSlider(musicSlider, PlayerPrefs.GetFloat("MusicVolume"));
+			SetSlider(sensitivityXSlider, PlayerPrefs.GetFloat("XSensitivity"));
+			SetSlider(sensitivityYSlider, PlayerPrefs.GetFloat("YSensitivity"));
+			SetSlider(mouseSmoothSlider, PlayerPrefs.GetFloat("MouseSmoothing"));
 
 			// check full screen
 			if(Screen.fullScreen == true){
-				fullscreentext.GetComponent<TMP_Text>().text = "on";
+				SetText(fullscreentext, "on");
 			}
 			else if(Screen.fullScreen == false){
-				fullscreentext.GetComponent<TMP_Text>().text = "off";
+				SetText(fullscreentext, "off");
 			}
 
 			// check hud value
 			if(PlayerPrefs.GetInt("ShowHUD")==0){
-				showhudtext.GetComponent<TMP_Text>().text = "off";
+				SetText(showhudtext, "off");
 			}
 			else{
-				showhudtext.GetComponent<TMP_Text>().text = "on";
+				SetText(showhudtext, "on");
 			}
 
 			// check tool tip value
 			if(PlayerPrefs.GetInt("ToolTips")==0){
-				tooltipstext.GetComponent<TMP_Text>().text = "off";
+				SetText(tooltipstext, "off");
 			}
 			else{
-				tooltipstext.GetComponent<TMP_Text>().text = "on";
+				SetText(tooltipstext, "on");
 			}
 
 			// check shadow distance/enabled
-			if(platform == Platform.Desktop){
+			if(platform == Platform.Desktop && PlayerPrefs.HasKey("Shadows")){
 				if(PlayerPrefs.GetInt("Shadows") == 0){
 					QualitySettings.shadowCascades = 0;
 					QualitySettings.shadowDistance = 0;
-					shadowofftextLINE.gameObject.SetActive(true);
-					shadowlowtextLINE.gameObject.SetActive(false);
-					shadowhightextLINE.gameObject.SetActive(false);
+					Show(shadowofftextLINE, true);
+					Show(shadowlowtextLINE, false);
+					Show(shadowhightextLINE, false);
 				}
 				else if(PlayerPrefs.GetInt("Shadows") == 1){
 					QualitySettings.shadowCascades = 2;
 					QualitySettings.shadowDistance = 75;
-					shadowofftextLINE.gameObject.SetActive(false);
-					shadowlowtextLINE.gameObject.SetActive(true);
-					shadowhightextLINE.gameObject.SetActive(false);
+					Show(shadowofftextLINE, false);
+					Show(shadowlowtextLINE, true);
+					Show(shadowhightextLINE, false);
 				}
 				else if(PlayerPrefs.GetInt("Shadows") == 2){
 					QualitySettings.shadowCascades = 4;
 					QualitySettings.shadowDistance = 500;
-					shadowofftextLINE.gameObject.SetActive(false);
-					shadowlowtextLINE.gameObject.SetActive(false);
-					shadowhightextLINE.gameObject.SetActive(true);
+					Show(shadowofftextLINE, false);
+					Show(shadowlowtextLINE, false);
+					Show(shadowhightextLINE, true);
 				}
-			}else if(platform == Platform.Mobile){
+			}else if(platform == Platform.Mobile && PlayerPrefs.HasKey("MobileShadows")){
 				if(PlayerPrefs.GetInt("MobileShadows") == 0){
 					QualitySettings.shadowCascades = 0;
 					QualitySettings.shadowDistance = 0;
-					mobileShadowofftextLINE.gameObject.SetActive(true);
-					mobileShadowlowtextLINE.gameObject.SetActive(false);
-					mobileShadowhightextLINE.gameObject.SetActive(false);
+					Show(mobileShadowofftextLINE, true);
+					Show(mobileShadowlowtextLINE, false);
+					Show(mobileShadowhightextLINE, false);
 				}
 				else if(PlayerPrefs.GetInt("MobileShadows") == 1){
 					QualitySettings.shadowCascades = 2;
 					QualitySettings.shadowDistance = 75;
-					mobileShadowofftextLINE.gameObject.SetActive(false);
-					mobileShadowlowtextLINE.gameObject.SetActive(true);
-					mobileShadowhightextLINE.gameObject.SetActive(false);
+					Show(mobileShadowofftextLINE, false);
+					Show(mobileShadowlowtextLINE, true);
+					Show(mobileShadowhightextLINE, false);
 				}
 				else if(PlayerPrefs.GetInt("MobileShadows") == 2){
 					QualitySettings.shadowCascades = 4;
 					QualitySettings.shadowDistance = 100;
-					mobileShadowofftextLINE.gameObject.SetActive(false);
-					mobileShadowlowtextLINE.gameObject.SetActive(false);
-					mobileShadowhightextLINE.gameObject.SetActive(true);
+					Show(mobileShadowofftextLINE, false);
+					Show(mobileShadowlowtextLINE, false);
+					Show(mobileShadowhightextLINE, true);
 				}
 			}
 
 
 			// check vsync
 			if(QualitySettings.vSyncCount == 0){
-				vsynctext.GetComponent<TMP_Text>().text = "off";
+				SetText(vsynctext, "off");
 			}
 			else if(QualitySettings.vSyncCount == 1){
-				vsynctext.GetComponent<TMP_Text>().text = "on";
+				SetText(vsynctext, "on");
 			}
 
 			// check mouse inverse
 			if(PlayerPrefs.GetInt("Inverted")==0){
-				invertmousetext.GetComponent<TMP_Text>().text = "off";
+				SetText(invertmousetext, "off");
 			}
 			else if(PlayerPrefs.GetInt("Inverted")==1){
-				invertmousetext.GetComponent<TMP_Text>().text = "on";
+				SetText(invertmousetext, "on");
 			}
 
 			// check motion blur
 			if(PlayerPrefs.GetInt("MotionBlur")==0){
-				motionblurtext.GetComponent<TMP_Text>().text = "off";
+				SetText(motionblurtext, "off");
 			}
 			else if(PlayerPrefs.GetInt("MotionBlur")==1){
-				motionblurtext.GetComponent<TMP_Text>().text = "on";
+				SetText(motionblurtext, "on");
 			}
 
 			// check ambient occlusion
 			if(PlayerPrefs.GetInt("AmbientOcclusion")==0){
-				ambientocclusiontext.GetComponent<TMP_Text>().text = "off";
+				SetText(ambientocclusiontext, "off");
 			}
 			else if(PlayerPrefs.GetInt("AmbientOcclusion")==1){
-				ambientocclusiontext.GetComponent<TMP_Text>().text = "on";
+				SetText(ambientocclusiontext, "on");
 			}
 
-			// check texture quality
-			if(PlayerPrefs.GetInt("Textures") == 0){
+			// check texture quality (only if the player saved a choice)
+			if(!PlayerPrefs.HasKey("Textures")){
+				// nothing saved yet: keep the project's quality settings
+			}
+			else if(PlayerPrefs.GetInt("Textures") == 0){
 				QualitySettings.globalTextureMipmapLimit = 2;
-				texturelowtextLINE.gameObject.SetActive(true);
-				texturemedtextLINE.gameObject.SetActive(false);
-				texturehightextLINE.gameObject.SetActive(false);
+				Show(texturelowtextLINE, true);
+				Show(texturemedtextLINE, false);
+				Show(texturehightextLINE, false);
 			}
 			else if(PlayerPrefs.GetInt("Textures") == 1){
 				QualitySettings.globalTextureMipmapLimit = 1;
-				texturelowtextLINE.gameObject.SetActive(false);
-				texturemedtextLINE.gameObject.SetActive(true);
-				texturehightextLINE.gameObject.SetActive(false);
+				Show(texturelowtextLINE, false);
+				Show(texturemedtextLINE, true);
+				Show(texturehightextLINE, false);
 			}
 			else if(PlayerPrefs.GetInt("Textures") == 2){
 				QualitySettings.globalTextureMipmapLimit = 0;
-				texturelowtextLINE.gameObject.SetActive(false);
-				texturemedtextLINE.gameObject.SetActive(false);
-				texturehightextLINE.gameObject.SetActive(true);
+				Show(texturelowtextLINE, false);
+				Show(texturemedtextLINE, false);
+				Show(texturehightextLINE, true);
 			}
 		}
 
 		public void Update (){
-			//sliderValue = musicSlider.GetComponent<Slider>().value;
-			sliderValueXSensitivity = sensitivityXSlider.GetComponent<Slider>().value;
-			sliderValueYSensitivity = sensitivityYSlider.GetComponent<Slider>().value;
-			sliderValueSmoothing = mouseSmoothSlider.GetComponent<Slider>().value;
+			sliderValueXSensitivity = SliderValue(sensitivityXSlider, sliderValueXSensitivity);
+			sliderValueYSensitivity = SliderValue(sensitivityYSlider, sliderValueYSensitivity);
+			sliderValueSmoothing = SliderValue(mouseSmoothSlider, sliderValueSmoothing);
 		}
 
 		public void FullScreen (){
 			Screen.fullScreen = !Screen.fullScreen;
 
 			if(Screen.fullScreen == true){
-				fullscreentext.GetComponent<TMP_Text>().text = "on";
+				SetText(fullscreentext, "on");
 			}
 			else if(Screen.fullScreen == false){
-				fullscreentext.GetComponent<TMP_Text>().text = "off";
+				SetText(fullscreentext, "off");
 			}
 		}
 
 		public void MusicSlider (){
-			//PlayerPrefs.SetFloat("MusicVolume", sliderValue);
-			PlayerPrefs.SetFloat("MusicVolume", musicSlider.GetComponent<Slider>().value);
+			PlayerPrefs.SetFloat("MusicVolume", SliderValue(musicSlider, PlayerPrefs.GetFloat("MusicVolume")));
 		}
 
 		public void SensitivityXSlider (){
@@ -239,11 +239,11 @@ namespace SlimUI.ModernMenu{
 		public void ShowHUD (){
 			if(PlayerPrefs.GetInt("ShowHUD")==0){
 				PlayerPrefs.SetInt("ShowHUD",1);
-				showhudtext.GetComponent<TMP_Text>().text = "on";
+				SetText(showhudtext, "on");
 			}
 			else if(PlayerPrefs.GetInt("ShowHUD")==1){
 				PlayerPrefs.SetInt("ShowHUD",0);
-				showhudtext.GetComponent<TMP_Text>().text = "off";
+				SetText(showhudtext, "off");
 			}
 		}
 
@@ -251,22 +251,22 @@ namespace SlimUI.ModernMenu{
 		public void MobileSFXMute (){
 			if(PlayerPrefs.GetInt("Mobile_MuteSfx")==0){
 				PlayerPrefs.SetInt("Mobile_MuteSfx",1);
-				mobileSFXtext.GetComponent<TMP_Text>().text = "on";
+				SetText(mobileSFXtext, "on");
 			}
 			else if(PlayerPrefs.GetInt("Mobile_MuteSfx")==1){
 				PlayerPrefs.SetInt("Mobile_MuteSfx",0);
-				mobileSFXtext.GetComponent<TMP_Text>().text = "off";
+				SetText(mobileSFXtext, "off");
 			}
 		}
 
 		public void MobileMusicMute (){
 			if(PlayerPrefs.GetInt("Mobile_MuteMusic")==0){
 				PlayerPrefs.SetInt("Mobile_MuteMusic",1);
-				mobileMusictext.GetComponent<TMP_Text>().text = "on";
+				SetText(mobileMusictext, "on");
 			}
 			else if(PlayerPrefs.GetInt("Mobile_MuteMusic")==1){
 				PlayerPrefs.SetInt("Mobile_MuteMusic",0);
-				mobileMusictext.GetComponent<TMP_Text>().text = "off";
+				SetText(mobileMusictext, "off");
 			}
 		}
 
@@ -274,24 +274,24 @@ namespace SlimUI.ModernMenu{
 		public void ToolTips (){
 			if(PlayerPrefs.GetInt("ToolTips")==0){
 				PlayerPrefs.SetInt("ToolTips",1);
-				tooltipstext.GetComponent<TMP_Text>().text = "on";
+				SetText(tooltipstext, "on");
 			}
 			else if(PlayerPrefs.GetInt("ToolTips")==1){
 				PlayerPrefs.SetInt("ToolTips",0);
-				tooltipstext.GetComponent<TMP_Text>().text = "off";
+				SetText(tooltipstext, "off");
 			}
 		}
 
 		public void NormalDifficulty (){
-			difficultyhardcoretextLINE.gameObject.SetActive(false);
-			difficultynormaltextLINE.gameObject.SetActive(true);
+			Show(difficultyhardcoretextLINE, false);
+			Show(difficultynormaltextLINE, true);
 			PlayerPrefs.SetInt("NormalDifficulty",1);
 			PlayerPrefs.SetInt("HardCoreDifficulty",0);
 		}
 
 		public void HardcoreDifficulty (){
-			difficultyhardcoretextLINE.gameObject.SetActive(true);
-			difficultynormaltextLINE.gameObject.SetActive(false);
+			Show(difficultyhardcoretextLINE, true);
+			Show(difficultynormaltextLINE, false);
 			PlayerPrefs.SetInt("NormalDifficulty",0);
 			PlayerPrefs.SetInt("HardCoreDifficulty",1);
 		}
@@ -300,133 +300,156 @@ namespace SlimUI.ModernMenu{
 			PlayerPrefs.SetInt("Shadows",0);
 			QualitySettings.shadowCascades = 0;
 			QualitySettings.shadowDistance = 0;
-			shadowofftextLINE.gameObject.SetActive(true);
-			shadowlowtextLINE.gameObject.SetActive(false);
-			shadowhightextLINE.gameObject.SetActive(false);
+			Show(shadowofftextLINE, true);
+			Show(shadowlowtextLINE, false);
+			Show(shadowhightextLINE, false);
 		}
 
 		public void ShadowsLow (){
 			PlayerPrefs.SetInt("Shadows",1);
 			QualitySettings.shadowCascades = 2;
 			QualitySettings.shadowDistance = 75;
-			shadowofftextLINE.gameObject.SetActive(false);
-			shadowlowtextLINE.gameObject.SetActive(true);
-			shadowhightextLINE.gameObject.SetActive(false);
+			Show(shadowofftextLINE, false);
+			Show(shadowlowtextLINE, true);
+			Show(shadowhightextLINE, false);
 		}
 
 		public void ShadowsHigh (){
 			PlayerPrefs.SetInt("Shadows",2);
 			QualitySettings.shadowCascades = 4;
 			QualitySettings.shadowDistance = 500;
-			shadowofftextLINE.gameObject.SetActive(false);
-			shadowlowtextLINE.gameObject.SetActive(false);
-			shadowhightextLINE.gameObject.SetActive(true);
+			Show(shadowofftextLINE, false);
+			Show(shadowlowtextLINE, false);
+			Show(shadowhightextLINE, true);
 		}
 
 		public void MobileShadowsOff (){
 			PlayerPrefs.SetInt("MobileShadows",0);
 			QualitySettings.shadowCascades = 0;
 			QualitySettings.shadowDistance = 0;
-			mobileShadowofftextLINE.gameObject.SetActive(true);
-			mobileShadowlowtextLINE.gameObject.SetActive(false);
-			mobileShadowhightextLINE.gameObject.SetActive(false);
+			Show(mobileShadowofftextLINE, true);
+			Show(mobileShadowlowtextLINE, false);
+			Show(mobileShadowhightextLINE, false);
 		}
 
 		public void MobileShadowsLow (){
 			PlayerPrefs.SetInt("MobileShadows",1);
 			QualitySettings.shadowCascades = 2;
 			QualitySettings.shadowDistance = 75;
-			mobileShadowofftextLINE.gameObject.SetActive(false);
-			mobileShadowlowtextLINE.gameObject.SetActive(true);
-			mobileShadowhightextLINE.gameObject.SetActive(false);
+			Show(mobileShadowofftextLINE, false);
+			Show(mobileShadowlowtextLINE, true);
+			Show(mobileShadowhightextLINE, false);
 		}
 
 		public void MobileShadowsHigh (){
 			PlayerPrefs.SetInt("MobileShadows",2);
 			QualitySettings.shadowCascades = 4;
 			QualitySettings.shadowDistance = 500;
-			mobileShadowofftextLINE.gameObject.SetActive(false);
-			mobileShadowlowtextLINE.gameObject.SetActive(false);
-			mobileShadowhightextLINE.gameObject.SetActive(true);
+			Show(mobileShadowofftextLINE, false);
+			Show(mobileShadowlowtextLINE, false);
+			Show(mobileShadowhightextLINE, true);
 		}
 
 		public void vsync (){
 			if(QualitySettings.vSyncCount == 0){
 				QualitySettings.vSyncCount = 1;
-				vsynctext.GetComponent<TMP_Text>().text = "on";
+				SetText(vsynctext, "on");
 			}
 			else if(QualitySettings.vSyncCount == 1){
 				QualitySettings.vSyncCount = 0;
-				vsynctext.GetComponent<TMP_Text>().text = "off";
+				SetText(vsynctext, "off");
 			}
 		}
 
 		public void InvertMouse (){
 			if(PlayerPrefs.GetInt("Inverted")==0){
 				PlayerPrefs.SetInt("Inverted",1);
-				invertmousetext.GetComponent<TMP_Text>().text = "on";
+				SetText(invertmousetext, "on");
 			}
 			else if(PlayerPrefs.GetInt("Inverted")==1){
 				PlayerPrefs.SetInt("Inverted",0);
-				invertmousetext.GetComponent<TMP_Text>().text = "off";
+				SetText(invertmousetext, "off");
 			}
 		}
 
 		public void MotionBlur (){
 			if(PlayerPrefs.GetInt("MotionBlur")==0){
 				PlayerPrefs.SetInt("MotionBlur",1);
-				motionblurtext.GetComponent<TMP_Text>().text = "on";
+				SetText(motionblurtext, "on");
 			}
 			else if(PlayerPrefs.GetInt("MotionBlur")==1){
 				PlayerPrefs.SetInt("MotionBlur",0);
-				motionblurtext.GetComponent<TMP_Text>().text = "off";
+				SetText(motionblurtext, "off");
 			}
 		}
 
 		public void AmbientOcclusion (){
 			if(PlayerPrefs.GetInt("AmbientOcclusion")==0){
 				PlayerPrefs.SetInt("AmbientOcclusion",1);
-				ambientocclusiontext.GetComponent<TMP_Text>().text = "on";
+				SetText(ambientocclusiontext, "on");
 			}
 			else if(PlayerPrefs.GetInt("AmbientOcclusion")==1){
 				PlayerPrefs.SetInt("AmbientOcclusion",0);
-				ambientocclusiontext.GetComponent<TMP_Text>().text = "off";
+				SetText(ambientocclusiontext, "off");
 			}
 		}
 
 		public void CameraEffects (){
 			if(PlayerPrefs.GetInt("CameraEffects")==0){
 				PlayerPrefs.SetInt("CameraEffects",1);
-				cameraeffectstext.GetComponent<TMP_Text>().text = "on";
+				SetText(cameraeffectstext, "on");
 			}
 			else if(PlayerPrefs.GetInt("CameraEffects")==1){
 				PlayerPrefs.SetInt("CameraEffects",0);
-				cameraeffectstext.GetComponent<TMP_Text>().text = "off";
+				SetText(cameraeffectstext, "off");
 			}
 		}
 
 		public void TexturesLow (){
 			PlayerPrefs.SetInt("Textures",0);
 			QualitySettings.globalTextureMipmapLimit = 2;
-			texturelowtextLINE.gameObject.SetActive(true);
-			texturemedtextLINE.gameObject.SetActive(false);
-			texturehightextLINE.gameObject.SetActive(false);
+			Show(texturelowtextLINE, true);
+			Show(texturemedtextLINE, false);
+			Show(texturehightextLINE, false);
 		}
 
 		public void TexturesMed (){
 			PlayerPrefs.SetInt("Textures",1);
 			QualitySettings.globalTextureMipmapLimit = 1;
-			texturelowtextLINE.gameObject.SetActive(false);
-			texturemedtextLINE.gameObject.SetActive(true);
-			texturehightextLINE.gameObject.SetActive(false);
+			Show(texturelowtextLINE, false);
+			Show(texturemedtextLINE, true);
+			Show(texturehightextLINE, false);
 		}
 
 		public void TexturesHigh (){
 			PlayerPrefs.SetInt("Textures",2);
 			QualitySettings.globalTextureMipmapLimit = 0;
-			texturelowtextLINE.gameObject.SetActive(false);
-			texturemedtextLINE.gameObject.SetActive(false);
-			texturehightextLINE.gameObject.SetActive(true);
+			Show(texturelowtextLINE, false);
+			Show(texturemedtextLINE, false);
+			Show(texturehightextLINE, true);
+		}
+
+		// Some option widgets were removed from the menu, so every reference may be empty.
+		static void SetText(GameObject go, string value){
+			if(go == null) return;
+			var t = go.GetComponent<TMP_Text>();
+			if(t != null) t.text = value;
+		}
+
+		static void Show(GameObject go, bool visible){
+			if(go != null) go.SetActive(visible);
+		}
+
+		static void SetSlider(GameObject go, float value){
+			if(go == null) return;
+			var s = go.GetComponent<Slider>();
+			if(s != null) s.value = value;
+		}
+
+		static float SliderValue(GameObject go, float fallback){
+			if(go == null) return fallback;
+			var s = go.GetComponent<Slider>();
+			return s != null ? s.value : fallback;
 		}
 	}
 }

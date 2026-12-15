@@ -169,6 +169,8 @@ public class WaypointZombieAI : MonoBehaviour
         {
             GameManager.instance.AddScore(10);
         }
+
+        AmmoDropper.OnZombieDied(transform.position);
     }
     void InstantianObject()
     {
