@@ -3,6 +3,7 @@ using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -76,6 +77,7 @@ public static class MenuHorrorBuilder
         director.vignette = heartbeat;
 
         StyleMenu(titleFont, splats[0]);
+        BuildAbout(titleFont, splats);
         SetupCameraAndAtmosphere(fx);
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -488,6 +490,11 @@ public static class MenuHorrorBuilder
             if (cur != null) cur.colorValue = new Color(0.72f, 0.06f, 0.04f, 1f);
             var txt = so.FindProperty("textColor");
             if (txt != null) txt.colorValue = new Color(0.93f, 0.89f, 0.84f, 1f);
+            // UIMenuManager copies the "custom1" theme into currentColor on Start, so recolour that too.
+            var g1 = so.FindProperty("custom1.graphic1");
+            if (g1 != null) g1.colorValue = new Color(0.72f, 0.06f, 0.04f, 1f);
+            var t1 = so.FindProperty("custom1.text1");
+            if (t1 != null) t1.colorValue = new Color(0.93f, 0.89f, 0.84f, 1f);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(theme);
         }
@@ -520,6 +527,182 @@ public static class MenuHorrorBuilder
         mat.SetFloat("_UnderlaySoftness", 0.3f);
         EditorUtility.SetDirty(mat);
         return mat;
+    }
+
+
+    // =====================================================================================
+    // About window (team members)
+    // =====================================================================================
+    static readonly string[,] Team =
+    {
+        { "2312616", "Phan Trung Hiếu" },
+        { "2312756", "Nguyễn Hưng Thịnh" },
+        { "2312639", "Vũ Thế Huỳnh" },
+    };
+
+    [MenuItem("Tools/Zombie Menu/Build About Window")]
+    public static void BuildAboutOnly()
+    {
+        var titleFont = MakeTitleFont();
+        var splats = new[] { 1, 2, 3 }.Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(TexDir + "/BloodSplat" + i + ".png")).ToArray();
+        BuildAbout(titleFont, splats);
+        var scene = EditorSceneManager.GetActiveScene();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    static TMP_FontAsset MakeNameFont()
+    {
+        string path = GenDir + "/BeVietnamPro SDF.asset";
+        var fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+        if (fa == null)
+        {
+            var font = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/BeVietnamPro-SemiBold.ttf");
+            fa = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic);
+            fa.name = "BeVietnamPro SDF";
+            AssetDatabase.CreateAsset(fa, path);
+            fa.atlasTextures[0].name = "BeVietnamPro SDF Atlas";
+            AssetDatabase.AddObjectToAsset(fa.atlasTextures[0], fa);
+            fa.material.name = "BeVietnamPro SDF Material";
+            AssetDatabase.AddObjectToAsset(fa.material, fa);
+        }
+        var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:-'";
+        for (int i = 0; i < Team.GetLength(0); i++) chars += Team[i, 1];
+        fa.TryAddCharacters(chars);
+        EditorUtility.SetDirty(fa);
+        AssetDatabase.SaveAssets();
+        return fa;
+    }
+
+    static void BuildAbout(TMP_FontAsset idFont, Sprite[] splats)
+    {
+        var menu = GameObject.Find("Main_Menu");
+        if (menu == null) return;
+        var canv = menu.transform.Find("Canv_Main");
+        var map = canv.Find("MAP");
+        var mgr = menu.GetComponentInChildren<SlimUI.ModernMenu.UIMenuManager>(true);
+        if (map == null || mgr == null) { Debug.LogWarning("[MenuHorror] MAP panel or UIMenuManager not found"); return; }
+        var nameFont = MakeNameFont();
+
+        var oldPanel = canv.Find("ABOUT");
+        if (oldPanel != null) Object.DestroyImmediate(oldPanel.gameObject);
+
+        // Start from a copy of the Map window so it keeps the same header, divider and pop-up animation.
+        bool mapWasActive = map.gameObject.activeSelf;
+        var panel = Object.Instantiate(map.gameObject, canv);
+        map.gameObject.SetActive(mapWasActive);
+        panel.name = "ABOUT";
+        panel.transform.SetSiblingIndex(map.GetSiblingIndex() + 1);
+        foreach (var mb in panel.GetComponents<MonoBehaviour>())
+            if (mb.GetType().Name == "ExtraLinks") Object.DestroyImmediate(mb);
+        var tooltip = panel.transform.Find("TextTooltip");
+        if (tooltip != null) Object.DestroyImmediate(tooltip.gameObject);
+        var grid = (RectTransform)panel.transform.Find("VerticalLayout");
+        var area = NewUI("Members", panel.transform);
+        area.anchorMin = grid.anchorMin; area.anchorMax = grid.anchorMax; area.pivot = new Vector2(0.5f, 0.5f);
+        area.sizeDelta = grid.sizeDelta;
+        area.anchoredPosition = grid.anchoredPosition + new Vector2((0.5f - grid.pivot.x) * grid.sizeDelta.x, (0.5f - grid.pivot.y) * grid.sizeDelta.y);
+        Object.DestroyImmediate(grid.gameObject);
+
+        var header = panel.transform.Find("Header");
+        if (header != null)
+        {
+            header.GetComponent<TMP_Text>().text = "About";
+            var bold = header.Find("HeaderBold");
+            if (bold != null) bold.GetComponent<TMP_Text>().text = "Team";
+        }
+
+        const float rowW = 1250f, rowH = 140f, gap = 26f;
+        var rows = new CanvasGroup[Team.GetLength(0)];
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var row = NewUI("Member" + (i + 1), area);
+            row.anchorMin = row.anchorMax = new Vector2(0.5f, 1f);
+            row.pivot = new Vector2(0.5f, 1f);
+            row.sizeDelta = new Vector2(rowW, rowH);
+            row.anchoredPosition = new Vector2(0f, -i * (rowH + gap) - 10f);
+            rows[i] = row.gameObject.AddComponent<CanvasGroup>();
+            rows[i].blocksRaycasts = false;
+
+            var bg = row.gameObject.AddComponent<Image>();
+            bg.color = new Color(0.06f, 0f, 0f, 0.65f);
+            bg.raycastTarget = false;
+
+            var splat = NewUI("Splat", row);
+            splat.anchorMin = splat.anchorMax = new Vector2(0f, 0.5f);
+            splat.sizeDelta = new Vector2(250f, 250f);
+            splat.anchoredPosition = new Vector2(170f, 0f);
+            splat.localEulerAngles = new Vector3(0, 0, 40f * i - 30f);
+            var splatImg = splat.gameObject.AddComponent<Image>();
+            splatImg.sprite = splats[i % splats.Length];
+            splatImg.color = new Color(0.45f, 0.02f, 0.02f, 0.75f);
+            splatImg.raycastTarget = false;
+
+            var bar = NewUI("Accent", row);
+            bar.anchorMin = new Vector2(0f, 0f); bar.anchorMax = new Vector2(0f, 1f);
+            bar.pivot = new Vector2(0f, 0.5f);
+            bar.sizeDelta = new Vector2(10f, 0f);
+            bar.anchoredPosition = Vector2.zero;
+            var barImg = bar.gameObject.AddComponent<Image>();
+            barImg.color = new Color(0.72f, 0.06f, 0.04f, 1f);
+            barImg.raycastTarget = false;
+
+            AddRowText(row, "Id", Team[i, 0], idFont, 46f, new Color(0.9f, 0.1f, 0.06f), 45f, 400f);
+            AddRowText(row, "Name", Team[i, 1], nameFont, 60f, new Color(0.94f, 0.9f, 0.85f), 470f, 760f);
+        }
+
+        var about = panel.AddComponent<AboutPanel>();
+        about.menu = mgr;
+        about.rows = rows;
+        panel.SetActive(false);
+
+        // Main menu button: a copy of the Map button, placed just above Exit.
+        var layout = menu.transform.Find("Canv_Main/MAIN/VerticalLayout");
+        var oldBtn = layout.Find("Btn_About");
+        if (oldBtn != null) Object.DestroyImmediate(oldBtn.gameObject);
+        var src = layout.Find("Btn_Extras");
+        var exit = layout.Find("Btn_Exit");
+        var btnGo = Object.Instantiate(src.gameObject, layout);
+        btnGo.name = "Btn_About";
+        btnGo.transform.SetSiblingIndex(exit.GetSiblingIndex());
+        var btn = btnGo.GetComponent<Button>();
+        while (btn.onClick.GetPersistentEventCount() > 0) UnityEventTools.RemovePersistentListener(btn.onClick, 0);
+        UnityEventTools.AddVoidPersistentListener(btn.onClick, about.Open);
+        foreach (var t in btnGo.GetComponentsInChildren<TMP_Text>(true)) t.text = "About";
+
+        // The other main buttons close the About window.
+        foreach (Transform other in layout)
+        {
+            if (other == btnGo.transform) continue;
+            var ob = other.GetComponent<Button>();
+            if (ob == null) continue;
+            for (int k = ob.onClick.GetPersistentEventCount() - 1; k >= 0; k--)
+                if (ob.onClick.GetPersistentMethodName(k) == "Close" && ob.onClick.GetPersistentTarget(k) is AboutPanel)
+                    UnityEventTools.RemovePersistentListener(ob.onClick, k);
+            for (int k = ob.onClick.GetPersistentEventCount() - 1; k >= 0; k--)
+                if (ob.onClick.GetPersistentTarget(k) == null)
+                    UnityEventTools.RemovePersistentListener(ob.onClick, k);
+            UnityEventTools.AddVoidPersistentListener(ob.onClick, about.Close);
+            EditorUtility.SetDirty(ob);
+        }
+        EditorUtility.SetDirty(btn);
+    }
+
+    static void AddRowText(RectTransform row, string name, string text, TMP_FontAsset font, float size, Color color, float x, float width)
+    {
+        var rt = NewUI(name, row);
+        rt.anchorMin = new Vector2(0f, 0f); rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.sizeDelta = new Vector2(width, 0f);
+        rt.anchoredPosition = new Vector2(x, 0f);
+        var tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        tmp.font = font;
+        tmp.text = text;
+        tmp.fontSize = size;
+        tmp.color = color;
+        tmp.alignment = TextAlignmentOptions.MidlineLeft;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.raycastTarget = false;
     }
 
     // =====================================================================================

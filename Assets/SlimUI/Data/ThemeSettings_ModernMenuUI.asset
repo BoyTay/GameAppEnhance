@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: ThemeSettings_ModernMenuUI
   m_EditorClassIdentifier: 
   custom1:
-    graphic1: {r: 1, g: 0.6862745, b: 0, a: 1}
+    graphic1: {r: 0.72, g: 0.06, b: 0.04, a: 1}
     text1:
       serializedVersion: 2
-      rgba: 4294967295
+      rgba: 4292273133
   custom2:
     graphic2: {r: 0, g: 0.6677432, b: 1, a: 1}
     text2:
