@@ -59,6 +59,7 @@ public class ZombieAI : MonoBehaviour
 
     private void Start()
     {
+        ZombieHitboxes.AddTo(gameObject);
         float difficultyMultiplier = SaveMenu.GetDifficultyMultiplier();
         attackDamage *= difficultyMultiplier;
         maxHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * difficultyMultiplier));
@@ -293,6 +294,7 @@ public class ZombieAI : MonoBehaviour
             GameManager.instance.AddScore(10); // Gọi hàm cộng điểm từ GameManager
         }
 
+        ZombieHitboxes.DisableOn(gameObject);
         AmmoDropper.OnZombieDied(transform.position);
     }
     void InstantianObject()
