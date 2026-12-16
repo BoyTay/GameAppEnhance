@@ -65,7 +65,11 @@ public class MeleeAttack : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current[meleeKey].wasPressedThisFrame)
+        InputAction meleeAction = GameInput.Enabled("Melee");
+        bool pressed = meleeAction != null
+            ? meleeAction.WasPressedThisFrame()
+            : Keyboard.current != null && Keyboard.current[meleeKey].wasPressedThisFrame;
+        if (pressed)
         {
             TryAttack();
         }

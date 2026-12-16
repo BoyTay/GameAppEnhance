@@ -4915,7 +4915,7 @@ MonoBehaviour:
   firePoint: {fileID: 696098606}
   fireRate: 0.1
   automaticFire: 1
-  fireRange: 10
+  fireRange: 50
   targetLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -5499,6 +5499,7 @@ GameObject:
   - component: {fileID: 176924671}
   - component: {fileID: 176924673}
   - component: {fileID: 176924672}
+  - component: {fileID: 176924674}
   m_Layer: 5
   m_Name: Scope
   m_TagString: Untagged
@@ -5567,6 +5568,25 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 176924670}
   m_CullTransparentMesh: 1
+--- !u!114 &176924674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 176924670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74f6249687f677c4292ff899e9854647, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScopeOverlayFit
+  heightFraction: 0.96
+  overlap: 3
+  masks:
+  - {fileID: 769874399}
+  - {fileID: 750844856}
+  - {fileID: 1475768434}
+  - {fileID: 1894442169}
 --- !u!4 &177360733 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 436916, guid: 287711fb95cdc004b814e53a055b4b1e, type: 3}

@@ -28,6 +28,7 @@ public class WaypointZombieAI : MonoBehaviour
     private GameObject instantiatedObject;
     void Start()
     {
+        ZombieHitboxes.AddTo(gameObject);
         float difficultyMultiplier = SaveMenu.GetDifficultyMultiplier();
         damege = Mathf.Max(1, Mathf.RoundToInt(damege * difficultyMultiplier));
         health = Mathf.Max(1, Mathf.RoundToInt(health * difficultyMultiplier));
@@ -170,6 +171,7 @@ public class WaypointZombieAI : MonoBehaviour
             GameManager.instance.AddScore(10);
         }
 
+        ZombieHitboxes.DisableOn(gameObject);
         AmmoDropper.OnZombieDied(transform.position);
     }
     void InstantianObject()
