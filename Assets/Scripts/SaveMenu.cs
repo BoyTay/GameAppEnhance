@@ -10,7 +10,10 @@ public class SaveMenu : MonoBehaviour
 
     private const int NormalDifficulty = 0;
     private const int HardcoreDifficulty = 1;
-    private const float DefaultSensitivity = 0.5f;
+    // Matches the CameraController sensitivity set in both levels.
+    public const float DefaultSensitivity = 2f;
+    private const float MinSensitivity = 0.2f;
+    private const float MaxSensitivity = 6f;
 
     [Header("Menu controls")]
     [SerializeField] private TMP_Dropdown difficultyDropdown;
@@ -21,7 +24,22 @@ public class SaveMenu : MonoBehaviour
 
     private void Start()
     {
+        SetupSlider(horizontalSensitivitySlider, OnHorizontalSensitivityChanged);
+        SetupSlider(verticalSensitivitySlider, OnVerticalSensitivityChanged);
         LoadSettings();
+    }
+
+    private static void SetupSlider(Slider slider, UnityEngine.Events.UnityAction<float> onChanged)
+    {
+        if (slider == null)
+        {
+            return;
+        }
+
+        slider.minValue = MinSensitivity;
+        slider.maxValue = MaxSensitivity;
+        slider.wholeNumbers = false;
+        slider.onValueChanged.AddListener(onChanged);
     }
 
     public void LoadSettings()
@@ -51,10 +69,7 @@ public class SaveMenu : MonoBehaviour
 
     public void OnDifficultyChanged(int difficultyIndex)
     {
-        selectedDifficulty = Mathf.Clamp(
-            difficultyIndex,
-            NormalDifficulty,
-            HardcoreDifficulty);
+        SetDifficulty(difficultyIndex);
     }
 
     public void SelectNormalDifficulty()
@@ -72,7 +87,7 @@ public class SaveMenu : MonoBehaviour
         float verticalSensitivity = verticalSensitivitySlider != null
             ? verticalSensitivitySlider.value
             : PlayerPrefs.GetFloat(VerticalSensitivityKey, DefaultSensitivity);
-        ApplySensitivity(value, verticalSensitivity);
+        StoreSensitivity(value, verticalSensitivity);
     }
 
     public void OnVerticalSensitivityChanged(float value)
@@ -80,7 +95,16 @@ public class SaveMenu : MonoBehaviour
         float horizontalSensitivity = horizontalSensitivitySlider != null
             ? horizontalSensitivitySlider.value
             : PlayerPrefs.GetFloat(HorizontalSensitivityKey, DefaultSensitivity);
-        ApplySensitivity(horizontalSensitivity, value);
+        StoreSensitivity(horizontalSensitivity, value);
+    }
+
+    // Settings are saved the moment they change, so leaving with Return keeps them too.
+    private void StoreSensitivity(float horizontalSensitivity, float verticalSensitivity)
+    {
+        PlayerPrefs.SetFloat(HorizontalSensitivityKey, horizontalSensitivity);
+        PlayerPrefs.SetFloat(VerticalSensitivityKey, verticalSensitivity);
+        PlayerPrefs.Save();
+        ApplySensitivity(horizontalSensitivity, verticalSensitivity);
     }
 
     public void SaveSettings()
@@ -127,12 +151,20 @@ public class SaveMenu : MonoBehaviour
             : 1f;
     }
 
+    public static bool IsHardcore()
+    {
+        return PlayerPrefs.GetInt(DifficultyKey, NormalDifficulty) == HardcoreDifficulty;
+    }
+
     private void SetDifficulty(int difficulty)
     {
-        selectedDifficulty = difficulty;
+        selectedDifficulty = Mathf.Clamp(difficulty, NormalDifficulty, HardcoreDifficulty);
         if (difficultyDropdown != null)
         {
             difficultyDropdown.SetValueWithoutNotify(selectedDifficulty);
         }
+
+        PlayerPrefs.SetInt(DifficultyKey, selectedDifficulty);
+        PlayerPrefs.Save();
     }
 }

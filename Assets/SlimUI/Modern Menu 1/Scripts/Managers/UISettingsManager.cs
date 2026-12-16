@@ -57,7 +57,8 @@ namespace SlimUI.ModernMenu{
 
 		public void  Start (){
 			// check difficulty
-			if(PlayerPrefs.GetInt("NormalDifficulty") == 1){
+			// The game reads difficulty from SaveMenu's key, so show that one.
+			if(!SaveMenu.IsHardcore()){
 				Show(difficultynormaltextLINE, true);
 				Show(difficultyhardcoretextLINE, false);
 			}
@@ -68,9 +69,8 @@ namespace SlimUI.ModernMenu{
 			}
 
 			// check slider values
-			SetSlider(musicSlider, PlayerPrefs.GetFloat("MusicVolume"));
-			SetSlider(sensitivityXSlider, PlayerPrefs.GetFloat("XSensitivity"));
-			SetSlider(sensitivityYSlider, PlayerPrefs.GetFloat("YSensitivity"));
+			SetSlider(musicSlider, PlayerPrefs.GetFloat("MusicVolume", 1f));
+			// Mouse sensitivity sliders are loaded and saved by SaveMenu (the keys the camera reads).
 			SetSlider(mouseSmoothSlider, PlayerPrefs.GetFloat("MouseSmoothing"));
 
 			// check full screen
@@ -219,7 +219,7 @@ namespace SlimUI.ModernMenu{
 		}
 
 		public void MusicSlider (){
-			PlayerPrefs.SetFloat("MusicVolume", SliderValue(musicSlider, PlayerPrefs.GetFloat("MusicVolume")));
+			PlayerPrefs.SetFloat("MusicVolume", SliderValue(musicSlider, PlayerPrefs.GetFloat("MusicVolume", 1f)));
 		}
 
 		public void SensitivityXSlider (){
