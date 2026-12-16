@@ -156,8 +156,7 @@ public class ShootingController : MonoBehaviour
     {
         bool shouldScope = scopeEnabledForThisWeapon
             && (GameManager.instance == null || !GameManager.instance.IsGameOver)
-            && Mouse.current != null
-            && Mouse.current.rightButton.isPressed;
+            && IsScopePressed();
         SetScoped(shouldScope);
 
         bool isAttackPressed = attackAction != null && attackAction.IsPressed();
@@ -215,6 +214,17 @@ public class ShootingController : MonoBehaviour
         {
             Shoot();
         }
+    }
+
+    private static bool IsScopePressed()
+    {
+        InputAction scopeAction = GameInput.Enabled("Scope");
+        if (scopeAction != null)
+        {
+            return scopeAction.IsPressed();
+        }
+
+        return Mouse.current != null && Mouse.current.rightButton.isPressed;
     }
 
     private void DryFire()

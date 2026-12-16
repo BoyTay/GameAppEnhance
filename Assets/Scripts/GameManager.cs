@@ -57,21 +57,15 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        // Weapon keys come from the Weapon1..4 actions so they follow the player's key bindings.
+        for (int i = 0; i < 4; i++)
         {
-            SwitchWeapon(0);
-        }
-        else if (Input.GetKeyDown(KeyCode.Alpha2))
-        {
-            SwitchWeapon(1);
-        }
-        else if (Input.GetKeyDown(KeyCode.Alpha3))
-        {
-            SwitchWeapon(2);
-        }
-        else if (Input.GetKeyDown(KeyCode.Alpha4))
-        {
-            SwitchWeapon(3);
+            UnityEngine.InputSystem.InputAction weaponKey = GameInput.Enabled("Weapon" + (i + 1));
+            if (weaponKey != null && weaponKey.WasPressedThisFrame())
+            {
+                SwitchWeapon(i);
+                break;
+            }
         }
 
         UpdateScoreUI();

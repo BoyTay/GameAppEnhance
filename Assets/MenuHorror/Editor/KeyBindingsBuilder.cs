@@ -17,27 +17,27 @@ namespace ZombieMenu
     {
         static readonly string[,] Movement =
         {
-            { "walk forward", "W" },
-            { "walk backwards", "S" },
-            { "strafe left", "A" },
-            { "strafe right", "D" },
-            { "jump", "SPACE" },
+            { "walk forward", "W", "Move", "up" },
+            { "walk backwards", "S", "Move", "down" },
+            { "strafe left", "A", "Move", "left" },
+            { "strafe right", "D", "Move", "right" },
+            { "jump", "SPACE", "Jump", "" },
         };
 
         static readonly string[,] Combat =
         {
-            { "shoot", "LEFT MOUSE" },
-            { "reload", "R" },
-            { "scope (M82 only)", "RIGHT MOUSE" },
-            { "melee bash", "V" },
+            { "shoot", "LEFT MOUSE", "Attack", "" },
+            { "reload", "R", "Reload", "" },
+            { "scope (M82 only)", "RIGHT MOUSE", "Scope", "" },
+            { "melee bash", "V", "Melee", "" },
         };
 
         static readonly string[,] Weapons =
         {
-            { "G36 rifle", "1" },
-            { "M4 rifle", "2" },
-            { "M60 machine gun", "3" },
-            { "M82 sniper", "4" },
+            { "G36 rifle", "1", "Weapon1", "" },
+            { "M4 rifle", "2", "Weapon2", "" },
+            { "M60 machine gun", "3", "Weapon3", "" },
+            { "M82 sniper", "4", "Weapon4", "" },
         };
 
         [MenuItem("Tools/Zombie Menu/Build Key Bindings Page")]
@@ -52,7 +52,15 @@ namespace ZombieMenu
             }
 
             Transform temp = page.Find("TEMP");
-            if (temp != null) temp.gameObject.SetActive(false);
+            if (temp != null)
+            {
+                // The old "Visual Template Only" note becomes a hint.
+                temp.gameObject.SetActive(true);
+                TMP_Text hint = temp.GetComponent<TMP_Text>();
+                hint.text = "click a key, then press the new one (Esc cancels)";
+                hint.fontSize = 220f;
+                EditorUtility.SetDirty(hint);
+            }
 
             FillPanel(page.Find("MovementPanel"), Movement);
             FillPanel(page.Find("CombatPanel"), Combat);
@@ -62,6 +70,7 @@ namespace ZombieMenu
             TabLabel(page.Find("Combat_Btn"), movementLabel, "COMBAT");
             TabLabel(page.Find("General_Btn"), movementLabel, "WEAPONS");
 
+            BuildResetButton(page);
             EditorSceneManager.MarkSceneDirty(menu.scene);
             Debug.Log("Key bindings page now lists the game's real controls.");
         }
@@ -106,6 +115,15 @@ namespace ZombieMenu
                     EditorUtility.SetDirty(keyText);
                 }
 
+                // Clicking the key now rebinds it for real.
+                KeyRebindButton rebind = keys[i].GetComponent<KeyRebindButton>();
+                if (rebind == null) rebind = keys[i].gameObject.AddComponent<KeyRebindButton>();
+                SerializedObject so = new SerializedObject(rebind);
+                so.FindProperty("actionName").stringValue = rows[i, 2];
+                so.FindProperty("compositePart").stringValue = rows[i, 3];
+                so.FindProperty("keyText").objectReferenceValue = keyText;
+                so.ApplyModifiedPropertiesWithoutUndo();
+
                 EditorUtility.SetDirty(button);
             }
 
@@ -121,6 +139,29 @@ namespace ZombieMenu
                 label.text = rows[i, 0];
                 EditorUtility.SetDirty(label);
             }
+        }
+
+        static void BuildResetButton(Transform page)
+        {
+            Transform old = page.Find("Btn_ResetBindings");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            Transform template = page.Find("MovementPanel").Cast<Transform>().First(t => t.GetComponent<Button>() != null);
+            Transform reset = Object.Instantiate(template.gameObject, page).transform;
+            reset.name = "Btn_ResetBindings";
+            reset.gameObject.SetActive(true);
+            Object.DestroyImmediate(reset.GetComponent<KeyRebindButton>());
+            Button button = reset.GetComponent<Button>();
+            for (int n = button.onClick.GetPersistentEventCount() - 1; n >= 0; n--)
+            {
+                UnityEventTools.RemovePersistentListener(button.onClick, n);
+            }
+
+            RectTransform rt = (RectTransform)reset;
+            rt.anchoredPosition = ((RectTransform)template).anchoredPosition + new Vector2(0f, -5f * 50.5f - 20f);
+            TMP_Text text = reset.GetComponentInChildren<TMP_Text>(true);
+            text.text = "RESET DEFAULTS";
+            reset.gameObject.AddComponent<KeyRebindReset>();
         }
 
         static void AddRows(Transform panel, List<Transform> rows, int wanted, float step)

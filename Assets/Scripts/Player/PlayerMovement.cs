@@ -111,7 +111,13 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector2 input = Vector2.zero;
 
-        if (Keyboard.current != null)
+        // Use the Move action so the player's key bindings apply; fall back to WASD.
+        InputAction moveAction = GameInput.Enabled("Move");
+        if (moveAction != null)
+        {
+            input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+        }
+        else if (Keyboard.current != null)
         {
             input.x = (Keyboard.current.dKey.isPressed ? 1f : 0f)
                     - (Keyboard.current.aKey.isPressed ? 1f : 0f);
@@ -132,9 +138,11 @@ public class PlayerMovement : MonoBehaviour
 
     void HandleJump()
     {
-        if (Keyboard.current != null &&
-            Keyboard.current.spaceKey.wasPressedThisFrame &&
-            isGrounded)
+        InputAction jumpAction = GameInput.Enabled("Jump");
+        bool jumpPressed = jumpAction != null
+            ? jumpAction.WasPressedThisFrame()
+            : Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        if (jumpPressed && isGrounded)
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
         }
