@@ -126212,6 +126212,7 @@ GameObject:
   - component: {fileID: 1722602916}
   - component: {fileID: 1722602918}
   - component: {fileID: 1722602917}
+  - component: {fileID: 1722602919}
   m_Layer: 5
   m_Name: Scope
   m_TagString: Untagged
@@ -126280,6 +126281,25 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1722602915}
   m_CullTransparentMesh: 1
+--- !u!114 &1722602919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1722602915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74f6249687f677c4292ff899e9854647, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScopeOverlayFit
+  heightFraction: 0.96
+  overlap: 3
+  masks:
+  - {fileID: 1646855509}
+  - {fileID: 1265686545}
+  - {fileID: 1159761725}
+  - {fileID: 1898886656}
 --- !u!4 &1723319868 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5183313246531041579, guid: b46b39e3925fb3c4c8e8a4859ee2b1fd, type: 3}
