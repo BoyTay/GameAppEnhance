@@ -4915,7 +4915,7 @@ MonoBehaviour:
   firePoint: {fileID: 696098606}
   fireRate: 0.1
   automaticFire: 1
-  fireRange: 10
+  fireRange: 50
   targetLayer:
     serializedVersion: 2
     m_Bits: 8
