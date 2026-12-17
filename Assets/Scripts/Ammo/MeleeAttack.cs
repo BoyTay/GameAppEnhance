@@ -77,7 +77,7 @@ public class MeleeAttack : MonoBehaviour
 
     public bool TryAttack()
     {
-        if (Time.time < nextAttackTime || Time.timeScale <= 0f)
+        if (Time.time < nextAttackTime || Time.timeScale <= 0f || PauseMenu.IsPaused)
         {
             return false;
         }

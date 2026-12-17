@@ -66,7 +66,7 @@ public class CameraController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (lookAction == null)
+        if (lookAction == null || PauseMenu.IsPaused)
         {
             return;
         }

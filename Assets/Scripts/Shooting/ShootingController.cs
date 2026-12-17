@@ -154,6 +154,11 @@ public class ShootingController : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused)
+        {
+            return;
+        }
+
         bool shouldScope = scopeEnabledForThisWeapon
             && (GameManager.instance == null || !GameManager.instance.IsGameOver)
             && IsScopePressed();
