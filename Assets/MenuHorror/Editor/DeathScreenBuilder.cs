@@ -170,7 +170,7 @@ namespace ZombieMenu
             Debug.Log("Death screen built in " + screen.gameObject.scene.name);
         }
 
-        static RectTransform StyleButton(Button button, string label, Vector2 pos, TMP_FontAsset font, Sprite splat)
+        internal static RectTransform StyleButton(Button button, string label, Vector2 pos, TMP_FontAsset font, Sprite splat)
         {
             if (button == null) return null;
             RectTransform rt = (RectTransform)button.transform;
@@ -222,12 +222,12 @@ namespace ZombieMenu
             return rt;
         }
 
-        static Sprite LoadSprite(string name)
+        internal static Sprite LoadSprite(string name)
         {
             return AssetDatabase.LoadAssetAtPath<Sprite>(Root + "Textures/" + name + ".png");
         }
 
-        static RectTransform NewUI(string name, Transform parent)
+        internal static RectTransform NewUI(string name, Transform parent)
         {
             GameObject go = new GameObject(name, typeof(RectTransform));
             go.layer = LayerMask.NameToLayer("UI");
@@ -236,7 +236,7 @@ namespace ZombieMenu
             return rt;
         }
 
-        static Image MakeImage(Transform parent, string name, Sprite sprite, Color color)
+        internal static Image MakeImage(Transform parent, string name, Sprite sprite, Color color)
         {
             RectTransform rt = NewUI(name, parent);
             Image img = rt.gameObject.AddComponent<Image>();
@@ -246,7 +246,7 @@ namespace ZombieMenu
             return img;
         }
 
-        static TMP_Text MakeText(Transform parent, string name, TMP_FontAsset font, float size)
+        internal static TMP_Text MakeText(Transform parent, string name, TMP_FontAsset font, float size)
         {
             RectTransform rt = NewUI(name, parent);
             TextMeshProUGUI t = rt.gameObject.AddComponent<TextMeshProUGUI>();
@@ -259,7 +259,7 @@ namespace ZombieMenu
             return t;
         }
 
-        static void Stretch(RectTransform rt)
+        internal static void Stretch(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
@@ -267,7 +267,7 @@ namespace ZombieMenu
             rt.offsetMax = Vector2.zero;
         }
 
-        static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+        internal static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
         {
             rt.anchorMin = anchor;
             rt.anchorMax = anchor;

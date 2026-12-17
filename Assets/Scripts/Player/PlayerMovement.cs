@@ -59,7 +59,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (controller == null)
+        if (controller == null || PauseMenu.IsPaused)
         {
             return;
         }

@@ -52,7 +52,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (IsGameOver)
+        if (IsGameOver || PauseMenu.IsPaused)
         {
             return;
         }
